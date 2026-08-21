@@ -5,7 +5,7 @@
 
 面向 **Codex** 与 **Claude Code** 的期刊前沿雷达插件。它通过
 [Kimi WebBridge](https://www.kimi.com/zh-cn/features/webbridge) 操作用户的真实浏览器，
-全量检索指定期刊在选定时间窗口内的文章，逐篇阅读并建立证据卡，最终回答：
+全量检索指定期刊在选定时间窗口内的文章，逐篇读取标题、完整摘要、作者关键词和结论并建立证据卡，最终回答：
 
 - 该期刊近期重点关注哪些领域？
 - 高频和上升关键词是什么？
@@ -14,7 +14,8 @@
 - 哪些科学问题值得继续研究，如何设计可证伪的研究？
 
 > English summary: A Codex and Claude Code plugin that uses Kimi WebBridge to
-> enumerate and read a journal's recent articles, audit corpus completeness,
+> enumerate a journal's recent articles, analyze titles, abstracts, author keywords,
+> and conclusions, audit corpus completeness,
 > map topics and keywords, assess the broader research frontier, and formulate
 > evidence-grounded open scientific questions.
 
@@ -23,9 +24,10 @@
 - **用户自定义期刊**：支持期刊名称、主页或 archive URL。
 - **固定时间选项**：`1m`、`2m`、`3m`、`6m`、`1y`、`2y`。
 - **默认全量覆盖**：不因文章数量较大而静默抽样。
-- **逐篇证据卡**：区分研究问题、方法、样本、结果、创新和局限。
+- **逐篇摘要证据卡**：记录标题、完整摘要、作者关键词、结论和由此归纳的开放编码。
 - **多来源完整性核对**：官方 archive、issue TOC、online first 与独立索引交叉检查。
-- **访问层级披露**：分别统计全文、仅摘要和仅元数据记录。
+- **访问层级披露**：分别统计“摘要+结论”、仅摘要、仅元数据和访问失败记录。
+- **节省 Token**：默认不读 Methods、Results、图表、补充材料或其他正文内容。
 - **趋势量化**：输出主题占比、关键词文档频率和时间窗口前后半段动量。
 - **期刊热点与领域前沿分离**：热点来自目标期刊全集；前沿结论使用期刊外部证据。
 - **开放问题可检验**：每个问题包含证据基础、未决原因、建议设计和证伪标准。
@@ -40,7 +42,7 @@
         ↓
 使用独立索引核对并去重
         ↓
-逐篇阅读全文或完整摘要
+逐篇读取标题、完整摘要、作者关键词和结论
         ↓
 运行覆盖、重复和日期审计
         ↓
@@ -60,8 +62,8 @@
 3. 已安装并连接浏览器扩展的 Kimi WebBridge。
 4. 对目标期刊页面的合法访问权限。
 
-插件不会绕过验证码、付费墙或网站访问控制。无法访问全文的文章会明确标记为
-`abstract_only`，而不是伪装成全文证据。
+插件不会绕过验证码、付费墙或网站访问控制，也不会默认阅读全文。读取到完整摘要和结论时标为
+`abstract_conclusion`；只有完整摘要时标为 `abstract_only`。
 
 ## 安装 Kimi WebBridge
 
@@ -86,18 +88,35 @@ python skills/journal-frontier-radar/scripts/webbridge_client.py \
 
 ### Claude Code
 
-推荐使用用户级持久安装。安装后直接运行 `claude`，不再需要 `--plugin-dir`：
+推荐使用用户级持久安装。下面的地址明确使用 HTTPS，不需要配置 GitHub SSH 密钥，也不需要修改全局 Git 设置。
+
+Windows CMD 可直接粘贴这一行：
+
+```bat
+claude plugin marketplace add https://github.com/kingfly51/journal-frontier-radar.git && claude plugin install journal-frontier-radar@journal-frontier-radar-marketplace
+```
+
+其他终端也可以分两行运行：
 
 ```bash
-claude plugin marketplace add kingfly51/journal-frontier-radar
-claude plugin install journal-frontier-radar@journal-frontier-radar-marketplace --scope user
+claude plugin marketplace add https://github.com/kingfly51/journal-frontier-radar.git
+claude plugin install journal-frontier-radar@journal-frontier-radar-marketplace
+```
+
+`user` 是默认安装范围。marketplace 已经通过 HTTPS 下载后，插件直接从这个本地副本安装，不会再进行第二次 GitHub SSH 克隆。
+
+如果旧版曾在安装阶段报 `Permission denied (publickey)`，先刷新 marketplace，再重新安装即可：
+
+```bash
+claude plugin marketplace update journal-frontier-radar-marketplace
+claude plugin install journal-frontier-radar@journal-frontier-radar-marketplace
 ```
 
 更新到仓库中的最新版本：
 
 ```bash
 claude plugin marketplace update journal-frontier-radar-marketplace
-claude plugin update journal-frontier-radar@journal-frontier-radar-marketplace --scope user
+claude plugin update journal-frontier-radar@journal-frontier-radar-marketplace
 ```
 
 安装或更新后重新启动 Claude Code，或在现有会话运行 `/reload-plugins`。
@@ -141,7 +160,7 @@ Codex 客户端提供的“添加本地插件/marketplace”入口注册本仓�
 
 ```text
 分析 The Lancet Digital Health 最近6个月的全部科学文章。
-逐篇阅读可访问全文，输出该期刊关注领域、关键词、领域前沿以及待解决问题。
+逐篇读取标题、完整摘要、作者关键词和可访问结论，输出该期刊关注领域、关键词、领域前沿以及待解决问题。
 ```
 
 ### 指定文章类型
@@ -183,11 +202,11 @@ Codex 客户端提供的“添加本地插件/marketplace”入口注册本仓�
 | 文件 | 内容 |
 |---|---|
 | `inventory.jsonl` | 文章全集、日期、DOI、类型、访问状态和发现来源 |
-| `reading-notes.jsonl` | 逐篇研究问题、方法、结果、创新、局限、主题和关键词 |
+| `reading-notes.jsonl` | 逐篇标题/摘要/作者关键词/结论证据、开放编码、主题和关键词 |
 | `frontier-sources.jsonl` | 期刊外部综述、共识、基准、原始研究和反面证据 |
 | `discovery-log.jsonl` | archive、issue、搜索页和独立索引的覆盖证据 |
 | `metrics.json` | 主题/关键词文档频率与时间动量 |
-| `access-ledger.md` | 每篇文章的全文、摘要、仅元数据或访问失败标识 |
+| `access-ledger.md` | 每篇文章的摘要+结论、仅摘要、仅元数据或访问失败标识 |
 | `report.md` | 最终综合报告 |
 
 详细字段见
@@ -239,9 +258,9 @@ python skills/journal-frontier-radar/scripts/webbridge_client.py \
 ## 质量边界
 
 - “全部文章”必须由发现日志和数量核对支持。
-- 先完成文章全集和逐篇阅读，再从文章开放编码中归纳主题；禁止预设主题框架。
-- `[全文]` 表示实际打开并阅读文章正文，不等同于文章被标记为 Open Access。
-- 最终报告必须逐篇显示 `[全文]`、`[摘要]`、`[仅元数据]` 或 `[访问失败]`。
+- 先完成文章全集和逐篇摘要证据卡，再从文章开放编码中归纳主题；禁止预设主题框架。
+- 默认只读取标题、完整摘要、作者关键词和结论，不读取 Methods、Results、图表或补充材料。
+- 最终报告必须逐篇显示 `[摘要+结论]`、`[摘要]`、`[仅元数据]` 或 `[访问失败]`。
 - 标题不能作为研究结论的证据。
 - 关键词频率不等于科学重要性。
 - 发文量不等于科学或临床有效性。
@@ -265,7 +284,11 @@ python skills/journal-frontier-radar/scripts/webbridge_client.py \
 
 新版插件规定：Kimi 不可用时必须停止，不能静默退回到 WebSearch/WebFetch。
 
-### 报告没有逐篇全文/摘要标识
+### 安装时报 `Permission denied (publickey)`
+
+这通常来自旧版 marketplace 条目触发的第二次 SSH 克隆。无需配置 SSH 密钥，也不要修改全局 Git 设置；运行上面的 marketplace 更新与重新安装命令。若 marketplace 本身尚未添加，使用 README 中带完整 `https://github.com/...git` 地址的安装命令。
+
+### 报告没有逐篇摘要/结论标识
 
 检查运行目录是否存在 `inventory.jsonl`、`reading-notes.jsonl` 和
 `access-ledger.md`。如果只有一个最终 Markdown，说明执行契约没有完成，该报告不能
@@ -314,7 +337,7 @@ python scripts/validate_repo.py
 ## 隐私与安全
 
 Kimi WebBridge 使用用户当前浏览器会话。插件只应在用户授权的页面上运行，并把研究
-数据写入当前项目目录。不要把受版权或隐私限制的全文、登录凭据、Cookie 或令牌提交
+数据写入当前项目目录。不要把受版权或隐私限制的原文、登录凭据、Cookie 或令牌提交
 到仓库。安全问题请参阅 [SECURITY.md](SECURITY.md)。
 
 ## 许可证

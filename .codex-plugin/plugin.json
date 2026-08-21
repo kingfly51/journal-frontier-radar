@@ -1,7 +1,7 @@
 {
   "name": "journal-frontier-radar",
-  "version": "0.1.1",
-  "description": "Use Kimi WebBridge to inventory and read a journal's recent articles, map topics and keywords, assess research frontiers, and formulate evidence-grounded open scientific questions.",
+  "version": "0.2.0",
+  "description": "Use Kimi WebBridge to inventory a journal's recent articles and analyze titles, abstracts, author keywords, and conclusions to map topics, frontiers, and open questions.",
   "author": {
     "name": "Research Tools"
   },
@@ -9,7 +9,7 @@
   "interface": {
     "displayName": "Journal Frontier Radar",
     "shortDescription": "Audit recent journal topics and scientific frontiers.",
-    "longDescription": "Build a complete, traceable inventory of a user-selected journal over 1 month to 2 years, read every accessible article, quantify its recent focus, and connect those themes to current advances and unresolved scientific questions.",
+    "longDescription": "Build a complete, traceable inventory of a user-selected journal over 1 month to 2 years, analyze each article's title, abstract, author keywords, and conclusion, quantify its recent focus, and connect those themes to current advances and unresolved scientific questions.",
     "developerName": "Research Tools",
     "category": "Research",
     "capabilities": ["Browser research", "Literature analysis", "Evidence audit"],

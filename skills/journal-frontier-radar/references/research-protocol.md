@@ -43,39 +43,38 @@ Classify:
 
 Keep excluded records when needed to substantiate archive totals.
 
-## 4. Read every included article
+## 4. Extract the allowed elements from every included article
 
-For each included record, read in this order:
+For each included record, inspect only:
 
-1. Abstract and article metadata.
-2. Full text HTML or PDF if accessible.
-3. Figures, tables, and captions that support the main claims.
-4. Methods and limitations.
-5. Supplementary material when central to the result and accessible.
+1. Title and bibliographic metadata.
+2. Complete abstract.
+3. Author-provided keywords, when present.
+4. The article's Conclusion section, or the concluding passage of Discussion when clearly labeled and directly accessible.
 
 Write the evidence card immediately. Do not postpone all note-taking until synthesis.
 
+Do not read Methods, Results, figures, tables, captions, supplements, or other body sections by default. Opening or navigating an article page to locate its conclusion does not authorize broader full-text analysis.
+
 Record the evidence actually accessed:
 
-- `full_text`: the article body was opened and relevant sections were read. Record the full-text URL and sections seen.
-- `abstract_only`: the complete abstract was read but the article body was unavailable.
+- `abstract_conclusion`: the complete abstract and a conclusion were both read.
+- `abstract_only`: the complete abstract was read but no conclusion was accessible.
 - `metadata_only`: only bibliographic metadata or title was available; do not record findings.
 - `failed`: the article page could not be accessed or verified.
 
-Open access status alone does not prove that the agent read the full text. Set `full_text` only after recording actual sections or PDF pages seen.
+This protocol intentionally does not use a `full_text` label. Open-access status does not change the reading boundary.
 
 An evidence card must distinguish:
 
-- The research question.
-- Study design, model/system, sample/data, comparator, and analysis.
-- Principal findings with direction and important magnitudes where available.
-- What is genuinely new relative to prior work.
-- Authors' limitations.
-- Reader-identified limitations, clearly labeled as interpretation.
+- The research focus stated in the title or abstract.
+- Principal findings stated in the abstract.
+- The authors' conclusion, when accessible.
+- Author keywords, kept distinct from model-derived analytic keywords.
 - Topic labels and controlled keywords.
-- Reading level: `full_text`, `abstract_only`, or `metadata_only`.
+- Reading level: `abstract_conclusion`, `abstract_only`, or `metadata_only`.
 
-Never convert a title or graphical abstract into a finding. If only the abstract is accessible, avoid detailed claims about methods or limitations not present there.
+Never convert a title or graphical abstract into a finding. Do not infer detailed methods, sample properties, effect sizes, limitations, or causal claims that the abstract or conclusion does not state.
 
 ## 5. Audit before synthesis
 
@@ -94,7 +93,7 @@ If the corpus is large, process batches of 20–30 records and rerun the audit a
 
 Do not begin with a fixed topic framework. Use a two-cycle inductive process:
 
-1. First-cycle open coding: after reading each article, assign concise codes grounded in its stated research question, population/model, method, outcome, and claimed contribution. Reuse the article's terminology where possible.
+1. First-cycle open coding: after processing each article, assign concise codes grounded in its title, abstract, author keywords, and conclusion. Reuse the article's terminology where possible.
 2. Second-cycle clustering: only after all included articles have reading notes and the strict audit passes, inspect code co-occurrence and semantic similarity, merge defensible synonyms, and form higher-order themes.
 
 Keep a codebook that maps raw article codes to merged themes and records the merge rationale. Permit multi-topic membership and retain meaningful outliers instead of forcing every paper into a major theme.
@@ -104,7 +103,7 @@ For every topic report:
 - Article count and share of included corpus.
 - Article-type mix.
 - Representative articles.
-- Methods/models most used.
+- Methods/models most mentioned in the allowed evidence elements.
 - Temporal momentum: compare the later half of the exact window with the earlier half, normalized by the number of articles in each half.
 - Evidence strength and reading-level composition.
 
@@ -120,7 +119,7 @@ Begin only after the corpus-derived topic codebook is frozen. Use those journal-
 2. Find pivotal recent primary studies supporting major advances.
 3. Search for contradictory or negative evidence.
 4. Identify technical bottlenecks, validation gaps, and boundary conditions.
-5. Record each source in `frontier-sources.jsonl`.
+5. Record each source in `frontier-sources.jsonl`, using only title, complete abstract, author keywords, and conclusion when available.
 
 Separate:
 
@@ -146,4 +145,4 @@ Prefer a smaller set of defensible questions over a long speculative list.
 
 ## 9. Synthesize and disclose
 
-Write conclusions at the strength allowed by the evidence. Include coverage numbers and date bounds near the top. Attach the full article inventory and evidence-card appendix. State unresolved discovery discrepancies, access limitations, and areas where conclusions rely heavily on abstracts.
+Write conclusions at the strength allowed by summary-level evidence. Include coverage numbers and date bounds near the top. Attach the complete article inventory and evidence-card appendix. State unresolved discovery discrepancies, unavailable conclusions, and topics for which the abstract does not expose enough methodological detail.

@@ -6,7 +6,7 @@
 - Exact inclusive dates and publication-date rule.
 - Included and excluded article types.
 - Included article count.
-- Full-text, abstract-only, metadata-only, and failed counts and percentages. Their sum must equal the included-article total.
+- Abstract-plus-conclusion, abstract-only, metadata-only, and failed counts and percentages. Their sum must equal the included-article total.
 - Discovery sources, archive totals, unresolved discrepancies, and audit status.
 
 ## 2. Mandatory article access ledger
@@ -19,12 +19,12 @@ python scripts/journal_radar.py ledger <run-dir>
 
 Do not delete rows, access labels, DOI/URL columns, or replace the table with a generic OA statement. Every included article must show exactly one:
 
-- `[全文]`: article body actually opened and read.
-- `[摘要]`: complete abstract read; body unavailable.
+- `[摘要+结论]`: complete abstract and conclusion both read.
+- `[摘要]`: complete abstract read; conclusion unavailable.
 - `[仅元数据]`: no complete abstract or body.
 - `[访问失败]`: article page could not be verified.
 
-Open access is not equivalent to full-text reading.
+The workflow does not perform default full-text reading. Opening an article page to locate a conclusion does not change this label.
 
 ## 3. Inductive analysis method
 
@@ -36,7 +36,7 @@ State 3–7 conclusions. Label each as journal-attention finding, field-frontier
 
 ## 5. Topic landscape
 
-For each topic include count, corpus share, article-type mix, representative articles, principal methods/models, and evidence strength.
+For each topic include count, corpus share, article-type mix, representative articles, methods/models explicitly mentioned in allowed elements, and evidence strength.
 
 ## 6. Keyword map
 
@@ -72,7 +72,7 @@ Prioritize opportunities in a compact matrix: significance, novelty, feasibility
 
 ## 12. Limitations
 
-Discuss access restrictions, abstract-only evidence, index mismatch, date ambiguity, language bias, topic-label subjectivity, and limitations of the selected time window.
+Discuss unavailable abstracts or conclusions, lack of full-text methodological detail, index mismatch, date ambiguity, language bias, topic-label subjectivity, and limitations of the selected time window.
 
 ## Appendix A. Complete article inventory
 

@@ -5,7 +5,7 @@
 Prefer sources in this order:
 
 1. Official journal archive and article pages for corpus identity.
-2. Publisher HTML/PDF and supplements for article reading.
+2. Publisher HTML or indexed records for titles, complete abstracts, author keywords, and conclusions.
 3. DOI registry and discipline indexes for cross-checking.
 4. Peer-reviewed systematic reviews, meta-analyses, consensus statements, roadmaps, and benchmarks for field status.
 5. Primary research for advances and contradictions.
@@ -46,7 +46,9 @@ Search for disconfirmation explicitly with terms such as `negative`, `failed rep
 ## Evidence rules
 
 - Use at least two independent strong sources for a broad “field has advanced” claim when available.
-- Prefer direct primary evidence for quantitative performance or causal claims.
-- Do not use a review's citation to stand in for a primary result when the primary paper is accessible.
-- Record whether evidence is full text, abstract only, or metadata only.
+- Prefer primary-paper abstracts and conclusions for quantitative performance or causal claims, but qualify claims when the necessary detail is absent.
+- Do not use a review's citation to stand in for a primary result when the primary paper's abstract or conclusion is accessible.
+- Record whether evidence includes abstract plus conclusion, abstract only, or metadata only.
 - Clearly identify inference when combining sources.
+
+Do not read Methods, Results, figures, tables, supplements, or other body sections for frontier sources. The summary-element boundary applies even when full text is freely accessible.

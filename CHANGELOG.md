@@ -7,6 +7,19 @@ and this project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-08-21
+
+### Changed
+
+- Install the plugin from the marketplace repository's local root after one explicit HTTPS clone, avoiding a second SSH-based GitHub clone and any global Git rewrite.
+- Replace default full-text reading with a lower-token evidence boundary: title, complete abstract, author keywords, and conclusion only.
+- Replace the former full-text access label with `abstract_conclusion` / `[摘要+结论]` and strengthen audits against disallowed body sections.
+- Apply the same summary-only boundary to external frontier sources and update the report template, examples, manifests, and README.
+
+### Fixed
+
+- Document a copy-paste Claude Code installation command that does not require a GitHub SSH key.
+
 ### Added
 
 - Add a self-hosted Claude Code marketplace for persistent user-scope installation.
@@ -41,6 +54,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - Evidence rules for separating journal attention from the broader field.
 - Report template for trends, frontiers, open questions, and appendices.
 
-[Unreleased]: https://github.com/kingfly51/journal-frontier-radar/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/kingfly51/journal-frontier-radar/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/kingfly51/journal-frontier-radar/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/kingfly51/journal-frontier-radar/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/kingfly51/journal-frontier-radar/releases/tag/v0.1.0
