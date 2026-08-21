@@ -271,7 +271,7 @@ def validate_access_audit_and_ledger() -> None:
         )
         invalid_result = namespace["audit_run"](run_dir, final=True)
         if not invalid_result["disallowed_sections"] or invalid_result["passed"]:
-            fail("audit did not reject disallowed full-text sections")
+            fail("audit did not reject disallowed article-body sections")
 
         legacy_inventory = json.loads(json.dumps(inventory))
         legacy_notes = json.loads(json.dumps(notes))
@@ -287,7 +287,7 @@ def validate_access_audit_and_ledger() -> None:
             )
         legacy_result = namespace["audit_run"](run_dir, final=True)
         if not legacy_result["invalid_access_labels"] or legacy_result["passed"]:
-            fail("audit did not reject the retired full_text label")
+            fail("audit did not reject the retired legacy access label")
 
 
 def main() -> int:

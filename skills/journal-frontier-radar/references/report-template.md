@@ -24,7 +24,7 @@ Do not delete rows, access labels, DOI/URL columns, or replace the table with a 
 - `[仅元数据]`: no complete abstract or body.
 - `[访问失败]`: article page could not be verified.
 
-The workflow does not perform default full-text reading. Opening an article page to locate a conclusion does not change this label.
+The workflow is limited to titles, complete abstracts, author keywords, and conclusions. Opening an article page to locate a conclusion does not change this label.
 
 ## 3. Inductive analysis method
 
@@ -72,7 +72,7 @@ Prioritize opportunities in a compact matrix: significance, novelty, feasibility
 
 ## 12. Limitations
 
-Discuss unavailable abstracts or conclusions, lack of full-text methodological detail, index mismatch, date ambiguity, language bias, topic-label subjectivity, and limitations of the selected time window.
+Discuss unavailable abstracts or conclusions, methodological details outside the permitted evidence elements, index mismatch, date ambiguity, language bias, topic-label subjectivity, and limitations of the selected time window.
 
 ## Appendix A. Complete article inventory
 

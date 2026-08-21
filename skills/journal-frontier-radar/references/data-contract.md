@@ -94,7 +94,7 @@ Access-label rules:
 - `metadata_only`: do not populate scientific findings that were not present in metadata.
 - `failed`: record the failed URL and reason in `notes`; do not infer content.
 
-This workflow deliberately has no `full_text` level. Do not inspect Methods, Results, figures, tables, supplements, or other body sections merely because they are accessible. Missing author keywords should be an empty list, not model-generated keywords; derived analytic keywords belong in `keywords`.
+The allowed levels listed above are exhaustive. Do not inspect Methods, Results, figures, tables, supplements, or other body sections merely because they are accessible. Missing author keywords should be an empty list, not model-generated keywords; derived analytic keywords belong in `keywords`.
 
 Create open codes article by article before forming themes. Populate `topics` only after the corpus-wide strict audit and second-cycle clustering.
 

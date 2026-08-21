@@ -54,7 +54,7 @@ For each included record, inspect only:
 
 Write the evidence card immediately. Do not postpone all note-taking until synthesis.
 
-Do not read Methods, Results, figures, tables, captions, supplements, or other body sections by default. Opening or navigating an article page to locate its conclusion does not authorize broader full-text analysis.
+Do not read Methods, Results, figures, tables, captions, supplements, or other body sections. Opening or navigating an article page to locate its conclusion does not expand the permitted evidence elements.
 
 Record the evidence actually accessed:
 
@@ -63,7 +63,7 @@ Record the evidence actually accessed:
 - `metadata_only`: only bibliographic metadata or title was available; do not record findings.
 - `failed`: the article page could not be accessed or verified.
 
-This protocol intentionally does not use a `full_text` label. Open-access status does not change the reading boundary.
+The four allowed labels listed above are exhaustive. Open-access status does not change the reading boundary.
 
 An evidence card must distinguish:
 

@@ -317,7 +317,7 @@ def audit_run(run_dir: Path, final: bool = False) -> dict[str, Any]:
     if unsupported_findings:
         issues.append(f"{len(unsupported_findings)} low-access records infer findings")
     if disallowed_sections:
-        issues.append(f"{len(disallowed_sections)} records include disallowed full-text sections")
+        issues.append(f"{len(disallowed_sections)} records include disallowed article-body sections")
     if not discovery:
         issues.append("discovery log is empty")
     if discovery and not all(row.get("pagination_complete") is True for row in discovery):

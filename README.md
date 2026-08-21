@@ -62,8 +62,8 @@
 3. 已安装并连接浏览器扩展的 Kimi WebBridge。
 4. 对目标期刊页面的合法访问权限。
 
-插件不会绕过验证码、付费墙或网站访问控制，也不会默认阅读全文。读取到完整摘要和结论时标为
-`abstract_conclusion`；只有完整摘要时标为 `abstract_only`。
+插件不会绕过验证码、付费墙或网站访问控制。每篇文章仅提取标题、完整摘要、作者关键词和结论：
+读取到完整摘要和结论时标为 `abstract_conclusion`；只有完整摘要时标为 `abstract_only`。
 
 ## 安装 Kimi WebBridge
 

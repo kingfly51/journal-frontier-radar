@@ -51,4 +51,4 @@ Search for disconfirmation explicitly with terms such as `negative`, `failed rep
 - Record whether evidence includes abstract plus conclusion, abstract only, or metadata only.
 - Clearly identify inference when combining sources.
 
-Do not read Methods, Results, figures, tables, supplements, or other body sections for frontier sources. The summary-element boundary applies even when full text is freely accessible.
+Do not read Methods, Results, figures, tables, supplements, or other body sections for frontier sources. The same summary-element boundary always applies.

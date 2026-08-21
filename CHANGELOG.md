@@ -12,8 +12,8 @@ and this project uses [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - Install the plugin from the marketplace repository's local root after one explicit HTTPS clone, avoiding a second SSH-based GitHub clone and any global Git rewrite.
-- Replace default full-text reading with a lower-token evidence boundary: title, complete abstract, author keywords, and conclusion only.
-- Replace the former full-text access label with `abstract_conclusion` / `[摘要+结论]` and strengthen audits against disallowed body sections.
+- Adopt a lower-token evidence boundary: title, complete abstract, author keywords, and conclusion only.
+- Replace the former detailed-reading access label with `abstract_conclusion` / `[摘要+结论]` and strengthen audits against disallowed body sections.
 - Apply the same summary-only boundary to external frontier sources and update the report template, examples, manifests, and README.
 
 ### Fixed
@@ -31,8 +31,8 @@ and this project uses [Semantic Versioning](https://semver.org/).
 - Prohibit Claude Code WebSearch, WebFetch, and Fetch fallbacks during journal research.
 - Add a Claude Code research agent with built-in WebSearch/WebFetch disabled.
 - Require a successful Kimi WebBridge preflight before discovery.
-- Require article-level full-text, abstract-only, metadata-only, or failed labels.
-- Distinguish actual full-text reading from nominal open-access status.
+- Require article-level detailed-reading, abstract-only, metadata-only, or failed labels in the legacy v0.1.1 workflow.
+- Distinguish actual article-body access from nominal open-access status in the legacy v0.1.1 workflow.
 - Generate a mandatory access ledger with source URLs and article IDs.
 - Reject missing access evidence, conflicting access labels, and findings inferred from metadata.
 - Require topics to be induced from article-level open codes after corpus audit.
@@ -44,7 +44,7 @@ and this project uses [Semantic Versioning](https://semver.org/).
 ### Added
 
 - Dual Codex and Claude Code plugin manifests.
-- Complete journal discovery and article-reading protocol.
+- Complete journal discovery and evidence-extraction protocol.
 - Kimi WebBridge UTF-8-safe local client.
 - Exact calendar windows for 1, 2, 3, and 6 months and 1 or 2 years.
 - JSON Lines contracts for inventory, reading notes, discovery logs, and

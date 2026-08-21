@@ -1,6 +1,6 @@
 ---
 name: journal-frontier-radar
-description: Conduct a complete, evidence-traceable analysis of a user-selected academic journal over exactly 1 month, 2 months, 3 months, 6 months, 1 year, or 2 years. Use Kimi WebBridge to enumerate recent articles and analyze their titles, complete abstracts, author keywords, and conclusions without default full-text reading; audit coverage, identify topics and keywords, compare journal attention with the broader field, and formulate unresolved scientific questions. Use for recent journal trends, journal topic mapping, journal surveillance, research-frontier reports, emerging themes, keyword analysis, or open-question discovery.
+description: Conduct a complete, evidence-traceable analysis of a user-selected academic journal over exactly 1 month, 2 months, 3 months, 6 months, 1 year, or 2 years. Use Kimi WebBridge to enumerate recent articles and analyze only their titles, complete abstracts, author keywords, and conclusions; audit coverage, identify topics and keywords, compare journal attention with the broader field, and formulate unresolved scientific questions. Use for recent journal trends, journal topic mapping, journal surveillance, research-frontier reports, emerging themes, keyword analysis, or open-question discovery.
 ---
 
 # Journal Frontier Radar
@@ -65,7 +65,7 @@ Ask only for a missing choice that would materially change the result. If the jo
 - Do not treat keyword frequency as scientific importance. Combine frequency, share, momentum, novelty, and evidence strength.
 - Do not equate publication volume with clinical or scientific validity.
 - Flag inaccessible abstracts or conclusions, retractions, corrections, expressions of concern, and metadata-only evidence.
-- Never claim that an article was read in full. Opening an article page solely to locate its conclusion still counts as summary-element reading.
+- Describe the evidence as title/abstract/keyword/conclusion extraction. Opening an article page solely to locate its conclusion does not expand the permitted evidence elements.
 - Preserve uncertainty. Use `insufficient evidence` when the corpus cannot support a conclusion.
 - Quote sparingly; prefer faithful paraphrase and source links.
 
