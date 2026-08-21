@@ -31,16 +31,16 @@ REQUIRED_NOTE = {
     "source_url",
     "accessed_at",
     "sections_read",
-    "research_question",
     "key_findings",
+    "author_keywords",
     "open_codes",
     "keywords",
     "evidence_locations",
     "confidence",
 }
-READING_LEVELS = {"full_text", "abstract_only", "metadata_only", "failed"}
+READING_LEVELS = {"abstract_conclusion", "abstract_only", "metadata_only", "failed"}
 ACCESS_LABELS = {
-    "full_text": "[全文]",
+    "abstract_conclusion": "[摘要+结论]",
     "abstract_only": "[摘要]",
     "metadata_only": "[仅元数据]",
     "failed": "[访问失败]",
@@ -217,6 +217,8 @@ def audit_run(run_dir: Path, final: bool = False) -> dict[str, Any]:
     invalid_access_labels: list[str] = []
     incomplete_access_evidence: list[str] = []
     unsupported_findings: list[str] = []
+    disallowed_sections: list[str] = []
+    allowed_sections = {"title", "abstract", "keywords", "conclusion"}
     for article in included:
         article_id = str(article.get("article_id", ""))
         inventory_level = str(article.get("access_status", "unknown"))
@@ -235,25 +237,60 @@ def audit_run(run_dir: Path, final: bool = False) -> dict[str, Any]:
             )
         sections = note.get("sections_read")
         evidence_locations = note.get("evidence_locations")
-        if note_level == "full_text" and (
+        section_items = sections if isinstance(sections, list) else []
+        normalized_sections = {
+            str(item).strip().casefold() for item in section_items if str(item).strip()
+        }
+        extra_sections = sorted(normalized_sections - allowed_sections)
+        location_items = evidence_locations if isinstance(evidence_locations, list) else []
+        normalized_locations = {
+            str(item).strip().casefold() for item in location_items if str(item).strip()
+        }
+        extra_locations = sorted(normalized_locations - allowed_sections)
+        extra_sections.extend(
+            f"evidence:{location}" for location in extra_locations
+        )
+        if extra_sections:
+            disallowed_sections.append(
+                f"{article_id}: disallowed sections: {', '.join(extra_sections)}"
+            )
+        if note_level == "abstract_conclusion" and (
             not isinstance(sections, list)
-            or not sections
+            or not {"title", "abstract", "conclusion"}.issubset(normalized_sections)
+            or not str(note.get("abstract_text", "")).strip()
+            or not str(note.get("conclusion", "")).strip()
             or not isinstance(evidence_locations, list)
             or not evidence_locations
         ):
             incomplete_access_evidence.append(
-                f"{article_id}: full_text requires sections_read and evidence_locations"
+                f"{article_id}: abstract_conclusion requires abstract_text, conclusion, "
+                "Abstract and Conclusion sections, and evidence_locations"
             )
         if note_level == "abstract_only" and (
             not isinstance(sections, list)
-            or not any(str(item).casefold() == "abstract" for item in sections)
+            or not {"title", "abstract"}.issubset(normalized_sections)
+            or not str(note.get("abstract_text", "")).strip()
         ):
             incomplete_access_evidence.append(
-                f"{article_id}: abstract_only must record Abstract in sections_read"
+                f"{article_id}: abstract_only must record abstract_text plus Title and Abstract in sections_read"
             )
-        if note_level in {"metadata_only", "failed"} and note.get("key_findings"):
+        if note_level == "abstract_only" and str(note.get("conclusion", "")).strip():
+            incomplete_access_evidence.append(
+                f"{article_id}: abstract_only contains a conclusion; use abstract_conclusion"
+            )
+        if note_level == "metadata_only" and "title" not in normalized_sections:
+            incomplete_access_evidence.append(
+                f"{article_id}: metadata_only must record Title in sections_read"
+            )
+        if note_level in {"metadata_only", "failed"} and any(
+            (
+                note.get("key_findings"),
+                str(note.get("abstract_text", "")).strip(),
+                str(note.get("conclusion", "")).strip(),
+            )
+        ):
             unsupported_findings.append(
-                f"{article_id}: {note_level} record contains key findings"
+                f"{article_id}: {note_level} record contains unsupported scientific content"
             )
     if missing_notes:
         issues.append(f"{len(missing_notes)} included articles have no reading note")
@@ -279,6 +316,8 @@ def audit_run(run_dir: Path, final: bool = False) -> dict[str, Any]:
         issues.append(f"{len(incomplete_access_evidence)} access records lack evidence")
     if unsupported_findings:
         issues.append(f"{len(unsupported_findings)} low-access records infer findings")
+    if disallowed_sections:
+        issues.append(f"{len(disallowed_sections)} records include disallowed article-body sections")
     if not discovery:
         issues.append("discovery log is empty")
     if discovery and not all(row.get("pagination_complete") is True for row in discovery):
@@ -304,6 +343,7 @@ def audit_run(run_dir: Path, final: bool = False) -> dict[str, Any]:
         "invalid_access_labels": invalid_access_labels,
         "incomplete_access_evidence": incomplete_access_evidence,
         "unsupported_findings": unsupported_findings,
+        "disallowed_sections": disallowed_sections,
         "discovery_pages": len(discovery),
         "issues": issues,
         "passed": not issues,
@@ -363,7 +403,7 @@ def cmd_ledger(args: argparse.Namespace) -> int:
         "",
         (
             f"Included: **{len(included)}** · "
-            f"[全文] **{counts['full_text']}** · "
+            f"[摘要+结论] **{counts['abstract_conclusion']}** · "
             f"[摘要] **{counts['abstract_only']}** · "
             f"[仅元数据] **{counts['metadata_only']}** · "
             f"[访问失败] **{counts['failed']}**"

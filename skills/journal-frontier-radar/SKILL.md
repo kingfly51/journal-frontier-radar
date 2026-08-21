@@ -1,11 +1,11 @@
 ---
 name: journal-frontier-radar
-description: Conduct a complete, evidence-traceable analysis of a user-selected academic journal over exactly 1 month, 2 months, 3 months, 6 months, 1 year, or 2 years. Use Kimi WebBridge to enumerate and read all recent articles, audit coverage, identify topics and keywords, compare the journal's attention with the broader field's current frontier, and formulate unresolved scientific questions. Use when asked for recent journal trends, journal topic mapping, journal surveillance, research-frontier reports, emerging themes, keyword analysis, or open-question discovery from a journal corpus.
+description: Conduct a complete, evidence-traceable analysis of a user-selected academic journal over exactly 1 month, 2 months, 3 months, 6 months, 1 year, or 2 years. Use Kimi WebBridge to enumerate recent articles and analyze only their titles, complete abstracts, author keywords, and conclusions; audit coverage, identify topics and keywords, compare journal attention with the broader field, and formulate unresolved scientific questions. Use for recent journal trends, journal topic mapping, journal surveillance, research-frontier reports, emerging themes, keyword analysis, or open-question discovery.
 ---
 
 # Journal Frontier Radar
 
-Produce a reproducible journal-intelligence report from a complete article inventory and article-level reading notes. Separate what the journal publishes from what the broader field has established.
+Produce a reproducible journal-intelligence report from a complete article inventory and article-level summary evidence. Separate what the journal publishes from what the broader field has established.
 
 ## Mandatory tool lock
 
@@ -35,11 +35,11 @@ Ask only for a missing choice that would materially change the result. If the jo
 4. Run a Kimi `list_tabs` preflight, then use one Kimi session for the whole task. Create one visible tab group named in the user's language and tell the user once. Never close it unless the user explicitly asks.
 5. Discover the complete corpus from the official journal archive, issue tables of contents, latest/ahead-of-print pages, and pagination. During discovery, use only journal/date/article-type queries. Do not search predicted topics.
 6. Record every candidate in `inventory.jsonl` using [data-contract.md](references/data-contract.md). Deduplicate by DOI, then canonical URL, then normalized title.
-7. Read every included article before defining themes:
-   - Read full text when accessible.
-   - Otherwise read the complete abstract and label `abstract_only`.
-   - Label metadata-only and failed records; never infer findings from titles.
-   - Record `source_url`, `accessed_at`, and the sections actually seen.
+7. Process every included article before defining themes:
+   - Read only the title, complete abstract, author-provided keywords, and conclusion when available. Do not read Methods, Results, figures, tables, supplements, or the rest of the body by default.
+   - Label a record `abstract_conclusion` only when both the complete abstract and an article conclusion were actually read. Otherwise use `abstract_only`, `metadata_only`, or `failed`.
+   - Never infer findings from titles. Treat missing author keywords as missing data rather than generating them.
+   - Record `source_url`, `accessed_at`, and exactly which allowed elements were seen.
    - Do not silently sample. For large corpora, work in batches and checkpoint until all records are covered.
 8. Write one evidence card per article to `reading-notes.jsonl`. Assign article-derived open codes, not a predetermined taxonomy.
 9. Run `scripts/journal_radar.py audit --strict`. Repair omissions, access-label conflicts, and duplicates before any topic synthesis.
@@ -50,7 +50,7 @@ Ask only for a missing choice that would materially change the result. If the jo
     - Freeze the topic codebook only after the corpus audit passes.
 11. Run `metrics` for topic, keyword, and temporal-momentum tables. Report exact counts and denominators.
 12. Run `ledger` and include the generated article-level access table in the report without removing rows or access labels.
-13. Only now conduct targeted frontier searches derived from the frozen corpus topics. Use reviews, consensus/roadmap papers, pivotal recent primary studies, and contrary evidence. Follow [source-playbook.md](references/source-playbook.md).
+13. Only now conduct targeted frontier searches derived from the frozen corpus topics. Use reviews, consensus/roadmap papers, pivotal recent primary studies, and contrary evidence. Apply the same title/abstract/author-keyword/conclusion reading boundary to external sources. Follow [source-playbook.md](references/source-playbook.md).
 14. Derive open questions only from documented gaps, contradictions, boundary conditions, or methodological bottlenecks. Make them specific and testable.
 15. Write the final report with [report-template.md](references/report-template.md), then rerun `audit --strict --final` and disclose residual limitations.
 
@@ -64,7 +64,8 @@ Ask only for a missing choice that would materially change the result. If the jo
 - Cite the article or source supporting every substantive frontier claim and open question.
 - Do not treat keyword frequency as scientific importance. Combine frequency, share, momentum, novelty, and evidence strength.
 - Do not equate publication volume with clinical or scientific validity.
-- Flag paywalls, inaccessible supplements, retractions, corrections, expressions of concern, and abstract-only evidence.
+- Flag inaccessible abstracts or conclusions, retractions, corrections, expressions of concern, and metadata-only evidence.
+- Describe the evidence as title/abstract/keyword/conclusion extraction. Opening an article page solely to locate its conclusion does not expand the permitted evidence elements.
 - Preserve uncertainty. Use `insufficient evidence` when the corpus cannot support a conclusion.
 - Quote sparingly; prefer faithful paraphrase and source links.
 
@@ -76,8 +77,8 @@ Do not call the work complete until:
 - The run directory contains `config.json`, all four JSONL evidence files, `metrics.json`, `access-ledger.md`, and `report.md`.
 - Every included inventory record has a reading note.
 - Duplicate, access-consistency, and out-of-window checks pass.
-- Every article row displays `[全文]`, `[摘要]`, `[仅元数据]`, or `[访问失败]`, with a source URL.
-- Full-text, abstract-only, metadata-only, and failed counts exactly equal the included-article total.
+- Every article row displays `[摘要+结论]`, `[摘要]`, `[仅元数据]`, or `[访问失败]`, with a source URL.
+- Abstract-plus-conclusion, abstract-only, metadata-only, and failed counts exactly equal the included-article total.
 - Hot topics include counts, shares, representative articles, and momentum.
 - Topics were frozen only after article reading and strict audit, and the report describes the inductive coding process.
 - Frontier sections use evidence beyond the target journal.

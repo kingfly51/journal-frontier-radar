@@ -77,11 +77,8 @@ def validate_manifests() -> None:
         fail("Claude Code marketplace plugin name must match")
     if entry.get("version") != claude.get("version"):
         fail("Claude Code marketplace and plugin versions must match")
-    source = entry.get("source", {})
-    if source.get("source") != "github" or source.get("repo") != (
-        "kingfly51/journal-frontier-radar"
-    ):
-        fail("Claude Code marketplace must install from the GitHub repository")
+    if entry.get("source") != "./":
+        fail("Claude Code marketplace must install from its already-cloned local root")
 
 
 def validate_skill() -> None:
@@ -180,15 +177,15 @@ def validate_access_audit_and_ledger() -> None:
         )
         inventory = [
             {
-                "article_id": "doi:10.1000/full",
-                "title": "Full text paper",
-                "url": "https://example.org/full",
-                "doi": "10.1000/full",
+                "article_id": "doi:10.1000/summary",
+                "title": "Abstract and conclusion paper",
+                "url": "https://example.org/summary",
+                "doi": "10.1000/summary",
                 "canonical_date": "2026-02-01",
                 "status": "included",
                 "article_type": "research-article",
                 "discovery_source": "official archive",
-                "access_status": "full_text",
+                "access_status": "abstract_conclusion",
             },
             {
                 "article_id": "doi:10.1000/abstract",
@@ -204,17 +201,20 @@ def validate_access_audit_and_ledger() -> None:
         ]
         notes = [
             {
-                "article_id": "doi:10.1000/full",
-                "reading_level": "full_text",
-                "source_url": "https://example.org/full",
+                "article_id": "doi:10.1000/summary",
+                "reading_level": "abstract_conclusion",
+                "source_url": "https://example.org/summary",
                 "accessed_at": "2026-07-24T10:00:00+08:00",
-                "sections_read": ["Abstract", "Methods", "Results"],
-                "research_question": "Question",
+                "sections_read": ["Title", "Abstract", "Keywords", "Conclusion"],
+                "research_focus": "Question",
+                "abstract_text": "Abstract summary",
+                "author_keywords": ["author keyword"],
                 "key_findings": ["Finding"],
+                "conclusion": "Conclusion summary",
                 "open_codes": ["article code"],
                 "topics": ["inductive theme"],
                 "keywords": ["keyword"],
-                "evidence_locations": ["Results"],
+                "evidence_locations": ["Abstract", "Conclusion"],
                 "confidence": "high",
             },
             {
@@ -222,9 +222,12 @@ def validate_access_audit_and_ledger() -> None:
                 "reading_level": "abstract_only",
                 "source_url": "https://example.org/abstract",
                 "accessed_at": "2026-07-24T10:10:00+08:00",
-                "sections_read": ["Abstract"],
-                "research_question": "Question",
+                "sections_read": ["Title", "Abstract"],
+                "research_focus": "Question",
+                "abstract_text": "Abstract summary",
+                "author_keywords": [],
                 "key_findings": ["Abstract finding"],
+                "conclusion": "",
                 "open_codes": ["second code"],
                 "topics": ["inductive theme"],
                 "keywords": ["keyword"],
@@ -257,8 +260,34 @@ def validate_access_audit_and_ledger() -> None:
             SimpleNamespace(run_dir=str(run_dir), output=None)
         )
         ledger = (run_dir / "access-ledger.md").read_text(encoding="utf-8")
-        if "[全文]" not in ledger or "[摘要]" not in ledger:
-            fail("access ledger omitted full-text or abstract labels")
+        if "[摘要+结论]" not in ledger or "[摘要]" not in ledger:
+            fail("access ledger omitted summary evidence labels")
+
+        invalid_notes = json.loads(json.dumps(notes))
+        invalid_notes[0]["sections_read"].append("Results")
+        (run_dir / "reading-notes.jsonl").write_text(
+            "\n".join(json.dumps(row) for row in invalid_notes) + "\n",
+            encoding="utf-8",
+        )
+        invalid_result = namespace["audit_run"](run_dir, final=True)
+        if not invalid_result["disallowed_sections"] or invalid_result["passed"]:
+            fail("audit did not reject disallowed article-body sections")
+
+        legacy_inventory = json.loads(json.dumps(inventory))
+        legacy_notes = json.loads(json.dumps(notes))
+        legacy_inventory[0]["access_status"] = "full_text"
+        legacy_notes[0]["reading_level"] = "full_text"
+        for name, rows in (
+            ("inventory.jsonl", legacy_inventory),
+            ("reading-notes.jsonl", legacy_notes),
+        ):
+            (run_dir / name).write_text(
+                "\n".join(json.dumps(row) for row in rows) + "\n",
+                encoding="utf-8",
+            )
+        legacy_result = namespace["audit_run"](run_dir, final=True)
+        if not legacy_result["invalid_access_labels"] or legacy_result["passed"]:
+            fail("audit did not reject the retired legacy access label")
 
 
 def main() -> int:

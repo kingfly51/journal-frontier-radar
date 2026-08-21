@@ -36,7 +36,7 @@ Required for every record:
   "article_type": "research-article",
   "discovery_source": "official archive",
   "discovery_page": "https://...",
-  "access_status": "full_text",
+  "access_status": "abstract_conclusion",
   "accessed_at": "2026-06-02T10:30:00+08:00",
   "access_url": "https://...",
   "authors": ["A. Author"],
@@ -52,7 +52,7 @@ Required for every record:
 
 Allowed `status`: `included`, `excluded`, `uncertain`.
 
-Allowed `access_status`: `full_text`, `abstract_only`, `metadata_only`, `failed`, `unknown`.
+Allowed `access_status`: `abstract_conclusion`, `abstract_only`, `metadata_only`, `failed`, `unknown`.
 
 `access_status` describes what the agent actually accessed, not whether the article is nominally open access. `unknown` is permitted during discovery but must be resolved before the final strict audit.
 
@@ -63,39 +63,38 @@ Required for each included article:
 ```json
 {
   "article_id": "doi:10.xxxx/example",
-  "reading_level": "full_text",
+  "reading_level": "abstract_conclusion",
   "source_url": "https://...",
   "accessed_at": "2026-06-02T10:30:00+08:00",
-  "sections_read": ["Abstract", "Methods", "Results", "Discussion"],
-  "research_question": "...",
-  "study_design": "...",
-  "methods": ["..."],
-  "data_or_sample": "...",
+  "sections_read": ["Title", "Abstract", "Keywords", "Conclusion"],
+  "research_focus": "...",
+  "abstract_text": "...",
+  "author_keywords": ["..."],
   "key_findings": ["..."],
-  "novelty": "...",
-  "author_limitations": ["..."],
-  "reader_limitations": ["..."],
+  "conclusion": "...",
   "open_codes": ["article-derived phrase", "method or population code"],
   "topics": ["inductively merged theme"],
   "keywords": ["..."],
-  "evidence_locations": ["Results, Fig. 2", "Discussion"],
+  "evidence_locations": ["Abstract", "Conclusion"],
   "confidence": "high",
   "notes": ""
 }
 ```
 
-Allowed `reading_level`: `full_text`, `abstract_only`, `metadata_only`, `failed`.
+Allowed `reading_level`: `abstract_conclusion`, `abstract_only`, `metadata_only`, `failed`.
 
 Allowed `confidence`: `high`, `medium`, `low`.
 
-Do not store long copied passages. `evidence_locations` should point to sections, figures, tables, or pages.
+Do not store long copied passages. `abstract_text` and `conclusion` may be concise faithful paraphrases rather than copied text. `evidence_locations` may name only the permitted elements: Title, Abstract, Keywords, or Conclusion.
 
 Access-label rules:
 
-- `full_text`: require a real article/PDF `source_url`, `accessed_at`, and non-empty `sections_read`. Open-access metadata alone is insufficient.
-- `abstract_only`: require the complete abstract source URL; set `sections_read` to `["Abstract"]`.
+- `abstract_conclusion`: require the complete abstract and conclusion, their article source URL, and `Title`, `Abstract`, and `Conclusion` in `sections_read`.
+- `abstract_only`: require the complete abstract source URL plus `Title` and `Abstract` in `sections_read`; use this when a conclusion cannot be accessed.
 - `metadata_only`: do not populate scientific findings that were not present in metadata.
 - `failed`: record the failed URL and reason in `notes`; do not infer content.
+
+The allowed levels listed above are exhaustive. Do not inspect Methods, Results, figures, tables, supplements, or other body sections merely because they are accessible. Missing author keywords should be an empty list, not model-generated keywords; derived analytic keywords belong in `keywords`.
 
 Create open codes article by article before forming themes. Populate `topics` only after the corpus-wide strict audit and second-cycle clustering.
 
@@ -113,9 +112,11 @@ Create open codes article by article before forming themes. Populate `topics` on
   "role": "established-progress",
   "claim_supported": "...",
   "limitations": ["..."],
-  "reading_level": "full_text"
+  "reading_level": "abstract_conclusion"
 }
 ```
+
+Apply the same summary-element boundary to frontier sources. If a conclusion is unavailable, use `abstract_only`; do not upgrade a source based on open-access status.
 
 Allowed `role`: `established-progress`, `emerging-progress`, `contradictory-evidence`, `bottleneck`, `benchmark`, `consensus`.
 
